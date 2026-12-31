@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body{margin:0;background:#f2f4f8;color:#14213d;font-family:system-ui,sans-serif}
+main{max-width:360px;margin:auto;padding:24px 14px}
+output{display:block;text-align:right;font-size:2.8rem;min-height:3.4rem;overflow-x:auto;margin-bottom:12px}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+button{font:600 1.5rem system-ui;padding:18px 0;border:0;border-radius:14px;background:#fff;color:#14213d}
+button.op{background:#f4a100}
+button.wide{grid-column:span 2}
+</style>
+</head>
+<body>
+<main>
+<output id="screen">0</output>
+<div id="keys"></div>
+</main>
+<script>
+const screen=document.getElementById("screen"),keys=document.getElementById("keys");
+let cur="0",prev=null,op=null,fresh=false;
+const calc=(a,b,o)=>o==="+"?a+b:o==="−"?a-b:o==="×"?a*b:a/b;
+const tidy=n=>Number.isFinite(n)?String(+n.toPrecision(12)):"Error";
+function press(k){
+  if(k==="C"){cur="0";prev=op=null;fresh=false}
+  else if(cur==="Error")return;
+  else if(/^\d$/.test(k)){
+    if(fresh||cur==="0"){cur=k;fresh=false}else if(cur.length<15)cur+=k;
+  }
+  else if(k==="."){if(fresh){cur="0.";fresh=false}else if(!cur.includes("."))cur+="."}
+  else if(k==="⌫"){if(!fresh)cur=cur.slice(0,-1);if(!cur||cur==="-")cur="0"}
+  else if(k==="±"){cur=tidy(-cur);fresh=false}
+  else{
+    if(op&&(!fresh||k==="="))cur=tidy(calc(prev,+cur,op));
+    if(k==="="){op=prev=null}else{op=k;prev=+cur}
+    fresh=true;
+  }
+  screen.textContent=cur;
+}
+["C","±","⌫","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","="].forEach(k=>{
+  const b=document.createElement("button");
+  b.textContent=k;
+  if("÷×−+=".includes(k))b.className="op";
+  if(k==="0")b.className="wide";
+  b.onclick=()=>press(k);
+  keys.appendChild(b);
+});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
