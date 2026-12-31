@@ -1,1 +1,0 @@
-# jamalik23.github.io
